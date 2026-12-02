@@ -30,15 +30,26 @@ describe('UsersService', () => {
     service = moduleRef.get(UsersService);
   });
 
-  it('creates a user and maps the response', async () => {
-    const entity = {
+  /**
+   * 构造带时间戳的用户实体。
+   */
+  function buildUser(overrides: Partial<User> = {}): User {
+    return {
       uuid: '11111111-1111-4111-8111-111111111111',
       name: '张三',
       gender: UserGender.Male,
       idCard: '110101199001011234',
       account: 'zhangsan',
       nickname: '三儿',
-    };
+      email: null,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+      ...overrides,
+    } as User;
+  }
+
+  it('creates a user and maps the response', async () => {
+    const entity = buildUser();
     repo.create.mockReturnValue(entity);
     repo.save.mockResolvedValue(entity);
 
@@ -50,7 +61,17 @@ describe('UsersService', () => {
         account: 'zhangsan',
         nickname: '三儿',
       }),
-    ).resolves.toEqual(entity);
+    ).resolves.toEqual({
+      uuid: entity.uuid,
+      name: entity.name,
+      gender: entity.gender,
+      idCard: entity.idCard,
+      account: entity.account,
+      nickname: entity.nickname,
+      email: null,
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt,
+    });
   });
 
   it('maps unique violations to ConflictException', async () => {
@@ -72,20 +93,23 @@ describe('UsersService', () => {
   });
 
   it('paginates users with total and default pageSize semantics', async () => {
-    const entity = {
-      uuid: '11111111-1111-4111-8111-111111111111',
-      name: '张三',
-      gender: UserGender.Male,
-      idCard: '110101199001011234',
-      account: 'zhangsan',
-      nickname: '三儿',
-    };
+    const entity = buildUser();
     repo.findAndCount.mockResolvedValue([[entity], 21]);
 
-    await expect(
-      service.findAll({ page: 2, pageSize: 10 }),
-    ).resolves.toEqual({
-      items: [entity],
+    await expect(service.findAll({ page: 2, pageSize: 10 })).resolves.toEqual({
+      items: [
+        {
+          uuid: entity.uuid,
+          name: entity.name,
+          gender: entity.gender,
+          idCard: entity.idCard,
+          account: entity.account,
+          nickname: entity.nickname,
+          email: null,
+          createdAt: entity.createdAt,
+          updatedAt: entity.updatedAt,
+        },
+      ],
       total: 21,
     });
     expect(repo.findAndCount).toHaveBeenCalledWith({
@@ -102,26 +126,30 @@ describe('UsersService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('updates with repository.update and returns the mapped user', async () => {
+  it('updates via save so updatedAt can refresh automatically', async () => {
     const uuid = '11111111-1111-4111-8111-111111111111';
-    repo.update.mockResolvedValue({ affected: 1 });
-    repo.findOneBy.mockResolvedValue({
+    const existing = buildUser({ uuid, name: '张三' });
+    const saved = buildUser({
       uuid,
       name: '李四',
-      gender: UserGender.Female,
-      idCard: '110101199001011234',
-      account: 'zhangsan',
-      nickname: '三儿',
+      updatedAt: new Date('2026-02-01T00:00:00.000Z'),
     });
+    repo.findOneBy.mockResolvedValue(existing);
+    repo.save.mockResolvedValue(saved);
 
     await expect(service.update(uuid, { name: '李四' })).resolves.toEqual({
       uuid,
       name: '李四',
-      gender: UserGender.Female,
+      gender: UserGender.Male,
       idCard: '110101199001011234',
       account: 'zhangsan',
       nickname: '三儿',
+      email: null,
+      createdAt: saved.createdAt,
+      updatedAt: saved.updatedAt,
     });
-    expect(repo.update).toHaveBeenCalledWith({ uuid }, { name: '李四' });
+    expect(repo.save).toHaveBeenCalledWith(
+      expect.objectContaining({ uuid, name: '李四' }),
+    );
   });
 });

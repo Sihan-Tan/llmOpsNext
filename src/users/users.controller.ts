@@ -24,14 +24,14 @@ import { UsersService } from './users.service.js';
 /**
  * 用户 HTTP 入口。
  */
-@Controller('users')
+@Controller('user')
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   /**
    * 创建用户。
    */
-  @Post()
+  @Post('users')
   create(@Body({ schema: createUserSchema }) body: CreateUserBody) {
     return this.users.create(body);
   }
@@ -39,7 +39,7 @@ export class UsersController {
   /**
    * 用户列表（分页）。
    */
-  @Get()
+  @Get('users')
   findAll(@Query({ schema: listUsersQuerySchema }) query: ListUsersQuery) {
     return this.users.findAll(query);
   }

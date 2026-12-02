@@ -1,15 +1,33 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import { FailException } from '../common/business.exception.js';
-import { AppService } from './app.service.js';
+/*
+ * @Author: xtan tanxuan@163.com
+ * @Date: 2026-12-01 16:45:48
+ * @LastEditors: xtan
+ * @LastEditTime: 2026-12-02 16:28:38
+ * @Description: file content
+ */
+/*
+ * @Author: xtan tanxuan@163.com
+ * @Date: 2026-12-01 16:45:48
+ * @LastEditors: xtan
+ * @LastEditTime: 2026-12-02 16:27:02
+ * @Description: file content
+ */
 import {
-  completionBodySchema,
-  type CompletionBody,
-} from './app.schemas.js';
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+} from '@nestjs/common';
+import { FailException } from '../common/business.exception.js';
+import { completionBodySchema, type CompletionBody } from './app.schemas.js';
+import { AppService } from './app.service.js';
 
 /**
  * 应用 HTTP 入口（对应原 Flask AppHandler）。
  */
-@Controller()
+@Controller('app')
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
@@ -24,7 +42,7 @@ export class AppController {
   /**
    * DeepSeek 文本补全。
    */
-  @Post('app/completion')
+  @Post('completion')
   @HttpCode(HttpStatus.OK)
   completion(
     @Body({ schema: completionBodySchema }) body: CompletionBody,

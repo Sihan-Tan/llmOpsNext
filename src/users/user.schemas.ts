@@ -14,6 +14,7 @@ export const createUserSchema = z.object({
     .max(18, 'idCard must be between 15 and 18 characters'),
   account: z.string().trim().min(3).max(50),
   nickname: z.string().trim().min(1).max(50),
+  email: z.email().optional().nullable(),
 });
 
 export type CreateUserBody = z.infer<typeof createUserSchema>;
@@ -54,6 +55,9 @@ export const userResponseSchema = z.object({
   idCard: z.string(),
   account: z.string(),
   nickname: z.string(),
+  email: z.email().nullable(),
+  createdAt: z.coerce.date(),
+  updatedAt: z.coerce.date(),
 });
 
 export type UserResponse = z.infer<typeof userResponseSchema>;

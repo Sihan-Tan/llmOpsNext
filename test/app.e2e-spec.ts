@@ -30,8 +30,8 @@ describe('App (e2e)', () => {
     expect(dataSource.isInitialized).toBe(true);
   });
 
-  it('GET /ping returns fail envelope', async () => {
-    const res = await request(app.getHttpServer()).get('/ping');
+  it('GET /app/ping returns fail envelope', async () => {
+    const res = await request(app.getHttpServer()).get('/app/ping');
     expect(res.status).toBe(500);
     expect(res.body.code).toBe(ApiCode.FAIL);
     expect(res.body.message).toBe('Ping failed');
