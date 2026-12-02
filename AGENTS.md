@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## 语言约定
+
+- 代码注释（含 JSDoc）使用简体中文。
+- Git 提交说明使用简体中文（可用 `feat:` / `fix:` 等前缀，说明部分为中文）。
+- 对用户的回复使用简体中文。
+
 ## NestJS
 
 This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.
