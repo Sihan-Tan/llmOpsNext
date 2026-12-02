@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
+import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
 import { ApiCode } from '../src/common/http-code.js';
 
@@ -22,6 +23,11 @@ describe('App (e2e)', () => {
 
   afterEach(async () => {
     await app.close();
+  });
+
+  it('connects to PostgreSQL via TypeORM', () => {
+    const dataSource = app.get(DataSource);
+    expect(dataSource.isInitialized).toBe(true);
   });
 
   it('GET /ping returns fail envelope', async () => {
