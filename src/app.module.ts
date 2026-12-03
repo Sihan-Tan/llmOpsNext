@@ -1,17 +1,15 @@
 import { createDeepSeek } from '@ai-sdk/deepseek';
-import {
-  Module,
-  StandardSchemaValidationPipe,
-} from '@nestjs/common';
+import { AiModule } from '@nestjs/ai';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
-import { AiModule } from '@nestjs/ai';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AppFeatureModule } from './app/app.module.js';
+
 import { BusinessExceptionFilter } from './common/business-exception.filter.js';
 import { EnvelopeInterceptor } from './common/envelope.interceptor.js';
 import { validateEnv } from './config/env.schema.js';
-import { UsersModule } from './users/users.module.js';
+
+import { AppModule } from './apps/app.module.js';
 
 /**
  * 根模块：配置、Postgres、DeepSeek AI、功能模块与全局信封管道/拦截器/过滤器。
@@ -56,8 +54,7 @@ import { UsersModule } from './users/users.module.js';
         };
       },
     }),
-    AppFeatureModule,
-    UsersModule,
+    AppModule,
   ],
   providers: [
     {
@@ -74,4 +71,4 @@ import { UsersModule } from './users/users.module.js';
     },
   ],
 })
-export class AppModule {}
+export class RootModule {}
