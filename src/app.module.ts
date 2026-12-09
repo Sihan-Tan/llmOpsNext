@@ -1,5 +1,3 @@
-import { createDeepSeek } from '@ai-sdk/deepseek';
-import { AiModule } from '@nestjs/ai';
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
@@ -8,16 +6,20 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { BusinessExceptionFilter } from './common/business-exception.filter.js';
 import { EnvelopeInterceptor } from './common/envelope.interceptor.js';
 import { validateEnv } from './config/env.schema.js';
+import { LlmModule } from './llm/llm.module.js';
 
 import { AppModule } from './apps/app.module.js';
+import { ChatModule } from './chat/chat.module.js';
 
 /**
- * 根模块：配置、Postgres、DeepSeek AI、功能模块与全局信封管道/拦截器/过滤器。
+ * 根模块：配置、Postgres、LangChain LLM、功能模块与全局信封管道/拦截器/过滤器。
  */
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      // 数据库 / 大模型等配置从项目根 `.env` 读取（dotenv）
+      envFilePath: '.env',
       validate: validateEnv,
     }),
     TypeOrmModule.forRootAsync({
@@ -37,27 +39,9 @@ import { AppModule } from './apps/app.module.js';
         migrationsRun: false,
       }),
     }),
-    AiModule.forRootAsync({
-      isGlobal: true,
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        const apiKey = config.getOrThrow<string>('DEEPSEEK_API_KEY');
-        const modelId = config.getOrThrow<string>('DEEPSEEK_MODEL');
-        const baseURL = config.get<string>('DEEPSEEK_BASE_URL');
-        const deepseek = createDeepSeek({
-          apiKey,
-          ...(baseURL ? { baseURL } : {}),
-        });
-        return {
-          models: {
-            default: deepseek(modelId),
-          },
-          defaults: { timeout: '30s' },
-        };
-      },
-    }),
+    LlmModule,
     AppModule,
+    ChatModule,
   ],
   providers: [
     {

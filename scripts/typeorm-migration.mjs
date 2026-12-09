@@ -41,15 +41,8 @@ if (command === 'create') {
     console.error('用法: pnpm migration:generate -- src/migrations/AddXxx');
     process.exit(1);
   }
-  run([
-    '--env-file=.env',
-    cli,
-    'migration:generate',
-    migrationPath,
-    '-d',
-    dataSource,
-    ...args.slice(1),
-  ]);
+  // data-source 内通过 dotenv 读取 `.env`，无需 --env-file
+  run([cli, 'migration:generate', migrationPath, '-d', dataSource, ...args.slice(1)]);
 } else {
   console.error('未知命令，仅支持 create | generate');
   process.exit(1);

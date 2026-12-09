@@ -1,8 +1,11 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
+import { loadEnv } from '../config/load-env.js';
+
+loadEnv();
 
 /**
- * 读取必填环境变量；CLI 侧通过 `node --env-file=.env` 注入。
+ * 读取必填环境变量（由 dotenv 从 `.env` 注入）。
  */
 function requiredEnv(name: string): string {
   const value = process.env[name];
