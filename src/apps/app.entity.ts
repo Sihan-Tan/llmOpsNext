@@ -2,7 +2,7 @@
  * @Author: xtan tanxuan@163.com
  * @Date: 2026-12-03 10:52:36
  * @LastEditors: xtan
- * @LastEditTime: 2026-12-03 14:46:26
+ * @LastEditTime: 2026-12-09 17:02:32
  * @Description: 应用实体。
  */
 import {
@@ -60,6 +60,7 @@ export class App {
   @CreateDateColumn({
     name: 'created_at',
     type: 'timestamptz',
+    update: false, // 创建后不可修改
     precision: 0,
   })
   createdAt!: Date;

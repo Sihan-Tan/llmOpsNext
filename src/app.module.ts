@@ -32,6 +32,9 @@ import { AppModule } from './apps/app.module.js';
         database: config.getOrThrow<string>('POSTGRES_DB'),
         autoLoadEntities: true,
         synchronize: false,
+        // 仅登记迁移位置；升级/降级走 CLI（见 package.json migration:*），避免多实例启动时竞态
+        migrations: ['dist/migrations/*.js'],
+        migrationsRun: false,
       }),
     }),
     AiModule.forRootAsync({
