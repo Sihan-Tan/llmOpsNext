@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@ai-sdk/deepseek": "^3.0.92",
+    "@langchain/core": "^1.5.4",
     "@nestjs/ai": "^0.0.2",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.1",
@@ -36,6 +37,7 @@
     "@nestjs/resilience": "^0.0.3",
     "@nestjs/typeorm": "^12.0.3",
     "ai": "^7.0.186",
+    "langchain": "^1.6.11",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -57,6 +59,7 @@
     "prettier": "^3.4.2",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.2"
