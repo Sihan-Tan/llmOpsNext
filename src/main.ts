@@ -6,7 +6,10 @@
  * @Description: file content
  */
 import { NestFactory } from '@nestjs/core';
+import { loadEnv } from './config/load-env.js';
 import { RootModule } from './app.module.js';
+
+loadEnv();
 
 async function bootstrap() {
   const app = await NestFactory.create(RootModule);
