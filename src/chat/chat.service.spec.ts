@@ -1,3 +1,5 @@
+import { AIMessage } from '@langchain/core/messages';
+import { RunnableLambda } from '@langchain/core/runnables';
 import { Test } from '@nestjs/testing';
 import { LlmService } from '../llm/llm.service.js';
 import { ChatService } from './chat.service.js';
@@ -28,5 +30,26 @@ describe('ChatService', () => {
       },
       { role: 'user', content: 'hi' },
     ]);
+  });
+
+  /**
+   * completeWithLcel 应走 Prompt | Model | Parser 链并返回纯文本。
+   */
+  it('runs an LCEL chain and returns parsed content', async () => {
+    const model = RunnableLambda.from(async () => new AIMessage('狗的笑话'));
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        ChatService,
+        {
+          provide: LlmService,
+          useValue: { getChatModel: () => model },
+        },
+      ],
+    }).compile();
+
+    const chat = moduleRef.get(ChatService);
+    await expect(chat.completeWithLcel({ topic: '狗' })).resolves.toEqual({
+      content: '狗的笑话',
+    });
   });
 });

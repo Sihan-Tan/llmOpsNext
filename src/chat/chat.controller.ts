@@ -1,6 +1,8 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import {
+  chatLcelRequestSchema,
   chatRequestSchema,
+  type ChatLcelRequestBody,
   type ChatRequestBody,
   type ChatResponse,
 } from './chat.schemas.js';
@@ -22,5 +24,16 @@ export class ChatController {
     @Body({ schema: chatRequestSchema }) body: ChatRequestBody,
   ): Promise<ChatResponse> {
     return this.chat.complete(body);
+  }
+
+  /**
+   * LCEL 链式调用示例（Prompt → Model → StringOutputParser）。
+   */
+  @Post('lcel')
+  @HttpCode(HttpStatus.OK)
+  completeWithLcel(
+    @Body({ schema: chatLcelRequestSchema }) body: ChatLcelRequestBody,
+  ): Promise<ChatResponse> {
+    return this.chat.completeWithLcel(body);
   }
 }

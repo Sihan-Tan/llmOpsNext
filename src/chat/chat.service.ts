@@ -1,10 +1,20 @@
+/*
+ * @Author: xtan tanxuan@163.com
+ * @Date: 2026-12-11 09:44:39
+ * @LastEditors: xtan
+ * @LastEditTime: 2026-12-12 14:25:20
+ * @Description: file content
+ */
+import { StringOutputParser } from '@langchain/core/output_parsers';
 import { Injectable } from '@nestjs/common';
 import { LlmService } from '../llm/llm.service.js';
 import {
   chatResponseSchema,
+  type ChatLcelRequestBody,
   type ChatRequestBody,
   type ChatResponse,
 } from './chat.schemas.js';
+import { lcelDemoPrompt } from './prompts/lcel-demo.prompt.js';
 
 /**
  * 将模型返回的 content 规范为纯文本。
@@ -57,5 +67,17 @@ export class ChatService {
     return chatResponseSchema.parse({
       content: contentToText(result.content),
     });
+  }
+
+  /**
+   * LCEL 链式示例：Prompt | Model | StringOutputParser。
+   */
+  async completeWithLcel(body: ChatLcelRequestBody): Promise<ChatResponse> {
+    const chain = lcelDemoPrompt
+      .pipe(this.llm.getChatModel())
+      .pipe(new StringOutputParser());
+
+    const content = await chain.invoke({ topic: body.topic });
+    return chatResponseSchema.parse({ content });
   }
 }
