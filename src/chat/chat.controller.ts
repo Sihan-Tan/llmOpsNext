@@ -1,8 +1,11 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import {
   chatLcelRequestSchema,
+  chatParallelRequestSchema,
   chatRequestSchema,
   type ChatLcelRequestBody,
+  type ChatParallelRequestBody,
+  type ChatParallelResponse,
   type ChatRequestBody,
   type ChatResponse,
 } from './chat.schemas.js';
@@ -35,5 +38,16 @@ export class ChatController {
     @Body({ schema: chatLcelRequestSchema }) body: ChatLcelRequestBody,
   ): Promise<ChatResponse> {
     return this.chat.completeWithLcel(body);
+  }
+
+  /**
+   * RunnableParallel + RunnablePassthrough 示例。
+   */
+  @Post('parallel')
+  @HttpCode(HttpStatus.OK)
+  completeWithParallel(
+    @Body({ schema: chatParallelRequestSchema }) body: ChatParallelRequestBody,
+  ): Promise<ChatParallelResponse> {
+    return this.chat.completeWithParallel(body);
   }
 }

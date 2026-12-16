@@ -52,4 +52,30 @@ describe('ChatService', () => {
       content: '狗的笑话',
     });
   });
+
+  /**
+   * completeWithParallel 应并行透传 topic/style 并生成 joke。
+   */
+  it('runs parallel + passthrough and returns merged fields', async () => {
+    const model = RunnableLambda.from(async () => new AIMessage('汪汪笑话'));
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        ChatService,
+        {
+          provide: LlmService,
+          useValue: { getChatModel: () => model },
+        },
+      ],
+    }).compile();
+
+    const chat = moduleRef.get(ChatService);
+    await expect(
+      chat.completeWithParallel({ topic: '狗', style: '冷幽默' }),
+    ).resolves.toEqual({
+      topic: '狗',
+      style: '冷幽默',
+      joke: '汪汪笑话',
+      content: '【主题】狗\n【风格】冷幽默\n【笑话】汪汪笑话',
+    });
+  });
 });
